@@ -4,17 +4,11 @@ import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { supabase } from '../lib/supabase';
 import useAppStore from '../store/useAppStore';
 import { optimizeWaypointOrder } from '../lib/routing';
-import {
-  Plus, GripVertical, Trash2, MapPin, Clock, Zap,
-  Calendar, Save, Navigation2, Car, PersonStanding, Bus,
-  CheckCircle, Circle, Loader2, X, Heart
-} from 'lucide-react';
-import './ItineraryBuilder.css';
 
 const TRANSPORT_MODES = [
-  { key: 'driving', icon: Car, label: 'Drive' },
-  { key: 'walking', icon: PersonStanding, label: 'Walk' },
-  { key: 'transit', icon: Bus, label: 'Transit' },
+  { key: 'driving', icon: 'directions_car', label: 'Drive' },
+  { key: 'walking', icon: 'directions_walk', label: 'Walk' },
+  { key: 'transit', icon: 'directions_transit', label: 'Transit' },
 ];
 
 function TripModal({ onClose, onCreated }) {
@@ -46,39 +40,41 @@ function TripModal({ onClose, onCreated }) {
   };
 
   return (
-    <motion.div className="modal-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
+    <motion.div className="fixed inset-0 z-[100] bg-primary/60 backdrop-blur-sm flex items-center justify-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
       <motion.div
-        className="trip-modal glass"
+        className="bg-surface-container-lowest w-full max-w-lg rounded-2xl shadow-2xl p-6"
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.9, opacity: 0 }}
         onClick={e => e.stopPropagation()}
       >
-        <div className="modal-header" style={{ marginBottom: 24 }}>
-          <h2>Create New Trip</h2>
-          <button className="btn btn-ghost" onClick={onClose}><X size={18} /></button>
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="font-h2 text-primary">Create New Trip</h2>
+          <button className="p-2 rounded-full hover:bg-surface-container transition-colors text-on-surface-variant" onClick={onClose}>
+            <span className="material-symbols-outlined">close</span>
+          </button>
         </div>
-        <form onSubmit={handleCreate} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div className="input-group">
-            <label>Trip Title</label>
-            <input className="input" placeholder="e.g., Golden Triangle India" value={title} onChange={e => setTitle(e.target.value)} required />
+        <form onSubmit={handleCreate} className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <label className="font-label-md text-primary">Trip Title</label>
+            <input className="bg-surface border border-outline-variant rounded-lg px-4 py-2 font-body-md focus:border-secondary focus:outline-none" placeholder="e.g., Golden Triangle India" value={title} onChange={e => setTitle(e.target.value)} required />
           </div>
-          <div className="input-group">
-            <label>Destination</label>
-            <input className="input" placeholder="e.g., Rajasthan, India" value={destination} onChange={e => setDestination(e.target.value)} required />
+          <div className="flex flex-col gap-1">
+            <label className="font-label-md text-primary">Destination</label>
+            <input className="bg-surface border border-outline-variant rounded-lg px-4 py-2 font-body-md focus:border-secondary focus:outline-none" placeholder="e.g., Rajasthan, India" value={destination} onChange={e => setDestination(e.target.value)} required />
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-            <div className="input-group">
-              <label>Start Date</label>
-              <input className="input" type="date" value={startDate} onChange={e => setStartDate(e.target.value)} required />
+          <div className="grid grid-cols-2 gap-4">
+            <div className="flex flex-col gap-1">
+              <label className="font-label-md text-primary">Start Date</label>
+              <input className="bg-surface border border-outline-variant rounded-lg px-4 py-2 font-body-md focus:border-secondary focus:outline-none" type="date" value={startDate} onChange={e => setStartDate(e.target.value)} required />
             </div>
-            <div className="input-group">
-              <label>End Date</label>
-              <input className="input" type="date" value={endDate} onChange={e => setEndDate(e.target.value)} required />
+            <div className="flex flex-col gap-1">
+              <label className="font-label-md text-primary">End Date</label>
+              <input className="bg-surface border border-outline-variant rounded-lg px-4 py-2 font-body-md focus:border-secondary focus:outline-none" type="date" value={endDate} onChange={e => setEndDate(e.target.value)} required />
             </div>
           </div>
-          <button type="submit" className="btn btn-primary" disabled={loading} style={{ marginTop: 8 }}>
-            {loading ? <Loader2 size={16} className="spin-anim" /> : <Plus size={16} />}
+          <button type="submit" className="mt-2 bg-primary text-on-primary rounded-lg px-6 py-2.5 font-label-md hover:bg-primary-container transition-colors flex justify-center items-center gap-2" disabled={loading}>
+            {loading ? <span className="material-symbols-outlined animate-spin">refresh</span> : <span className="material-symbols-outlined text-[18px]">add</span>}
             Create Trip
           </button>
         </form>
@@ -93,7 +89,6 @@ function AddWaypointModal({ tripId, onClose, onAdded, savedPlaces }) {
   const [lon, setLon] = useState('');
   const [duration, setDuration] = useState(60);
   const [loading, setLoading] = useState(false);
-  const [searchLoc, setSearchLoc] = useState('');
 
   const handleAdd = async (e) => {
     e.preventDefault();
@@ -108,12 +103,7 @@ function AddWaypointModal({ tripId, onClose, onAdded, savedPlaces }) {
       lon: parseFloat(lon) || null,
     }).select().single();
 
-    if (error) {
-      console.error("Error adding waypoint:", error);
-      alert("Failed to add stop: " + error.message);
-    }
-
-    if (!error) onAdded(data);
+    if (!error && data) onAdded(data);
     setLoading(false);
     onClose();
   };
@@ -125,66 +115,66 @@ function AddWaypointModal({ tripId, onClose, onAdded, savedPlaces }) {
   };
 
   return (
-    <motion.div className="modal-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
+    <motion.div className="fixed inset-0 z-[100] bg-primary/60 backdrop-blur-sm flex items-center justify-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
       <motion.div
-        className="trip-modal glass"
-        style={{ maxWidth: 520 }}
+        className="bg-surface-container-lowest w-full max-w-lg rounded-2xl shadow-2xl p-6"
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
+        exit={{ scale: 0.9, opacity: 0 }}
         onClick={e => e.stopPropagation()}
       >
-        <div className="modal-header" style={{ marginBottom: 20 }}>
-          <h2>Add Waypoint</h2>
-          <button className="btn btn-ghost" onClick={onClose}><X size={18} /></button>
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="font-h2 text-primary">Add Stop</h2>
+          <button className="p-2 rounded-full hover:bg-surface-container transition-colors text-on-surface-variant" onClick={onClose}>
+            <span className="material-symbols-outlined">close</span>
+          </button>
         </div>
 
         {savedPlaces.length > 0 && (
-          <div style={{ marginBottom: 20 }}>
-            <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 10 }}>
-              <Heart size={12} style={{ display: 'inline', marginRight: 4 }} />
+          <div className="mb-6 border-b border-surface-dim pb-4">
+            <p className="font-label-sm text-on-surface-variant flex items-center gap-1 mb-2">
+              <span className="material-symbols-outlined text-[14px]">favorite</span>
               Add from saved places:
             </p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            <div className="flex flex-wrap gap-2">
               {savedPlaces.map(p => (
                 <button
                   key={p.fsq_id}
-                  className="btn btn-secondary"
-                  style={{ fontSize: 12, padding: '5px 12px' }}
+                  className="bg-surface-container hover:bg-surface-variant text-on-surface text-[12px] font-medium px-3 py-1.5 rounded-md transition-colors"
                   onClick={() => fillFromSaved(p)}
                 >
                   {p.name}
                 </button>
               ))}
             </div>
-            <div className="divider" style={{ margin: '16px 0' }} />
           </div>
         )}
 
-        <form onSubmit={handleAdd} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div className="input-group">
-            <label>Place Name</label>
-            <input className="input" placeholder="e.g., Eiffel Tower" value={name} onChange={e => setName(e.target.value)} required />
+        <form onSubmit={handleAdd} className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <label className="font-label-md text-primary">Place Name</label>
+            <input className="bg-surface border border-outline-variant rounded-lg px-4 py-2 font-body-md focus:border-secondary focus:outline-none" placeholder="e.g., Eiffel Tower" value={name} onChange={e => setName(e.target.value)} required />
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
-            <div className="input-group">
-              <label>Latitude (optional)</label>
-              <input className="input" type="number" step="any" placeholder="48.8584" value={lat} onChange={e => setLat(e.target.value)} />
+          <div className="grid grid-cols-2 gap-4">
+            <div className="flex flex-col gap-1">
+              <label className="font-label-md text-primary">Lat (opt)</label>
+              <input className="bg-surface border border-outline-variant rounded-lg px-4 py-2 font-body-md focus:border-secondary focus:outline-none" type="number" step="any" value={lat} onChange={e => setLat(e.target.value)} />
             </div>
-            <div className="input-group">
-              <label>Longitude (optional)</label>
-              <input className="input" type="number" step="any" placeholder="2.2945" value={lon} onChange={e => setLon(e.target.value)} />
+            <div className="flex flex-col gap-1">
+              <label className="font-label-md text-primary">Lon (opt)</label>
+              <input className="bg-surface border border-outline-variant rounded-lg px-4 py-2 font-body-md focus:border-secondary focus:outline-none" type="number" step="any" value={lon} onChange={e => setLon(e.target.value)} />
             </div>
           </div>
-          <div className="input-group">
-            <label>Estimated Visit Duration (minutes): {duration}</label>
-            <input type="range" min={15} max={480} step={15} value={duration} onChange={e => setDuration(Number(e.target.value))} style={{ width: '100%', accentColor: 'var(--accent-teal)' }} />
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>
+          <div className="flex flex-col gap-1 mt-2">
+            <label className="font-label-md text-primary">Duration (min): {duration}</label>
+            <input type="range" min={15} max={480} step={15} value={duration} onChange={e => setDuration(Number(e.target.value))} className="w-full accent-secondary" />
+            <div className="flex justify-between text-[11px] text-on-surface-variant mt-1">
               <span>15 min</span><span>8 hrs</span>
             </div>
           </div>
-          <button type="submit" className="btn btn-primary" disabled={loading}>
-            {loading ? <Loader2 size={16} className="spin-anim" /> : <Plus size={16} />}
-            Add Waypoint
+          <button type="submit" className="mt-2 bg-primary text-on-primary rounded-lg px-6 py-2.5 font-label-md hover:bg-primary-container transition-colors flex justify-center items-center gap-2" disabled={loading}>
+            {loading ? <span className="material-symbols-outlined animate-spin">refresh</span> : <span className="material-symbols-outlined text-[18px]">add</span>}
+            Add Stop
           </button>
         </form>
       </motion.div>
@@ -227,11 +217,7 @@ export default function ItineraryBuilder() {
     const updated = items.map((wp, i) => ({ ...wp, visit_order: i + 1 }));
     setWaypoints(updated);
 
-    await Promise.all(
-      updated.map(wp =>
-        supabase.from('waypoints').update({ visit_order: wp.visit_order }).eq('id', wp.id)
-      )
-    );
+    await Promise.all(updated.map(wp => supabase.from('waypoints').update({ visit_order: wp.visit_order }).eq('id', wp.id)));
   };
 
   const handleDeleteWp = async (id) => {
@@ -257,11 +243,7 @@ export default function ItineraryBuilder() {
       ...waypoints.filter(w => !w.lat || !w.lon).map((wp, i) => ({ ...wp, visit_order: optimized.length + i + 1 })),
     ];
     setWaypoints(updatedFull);
-    await Promise.all(
-      updatedFull.map(wp =>
-        supabase.from('waypoints').update({ visit_order: wp.visit_order }).eq('id', wp.id)
-      )
-    );
+    await Promise.all(updatedFull.map(wp => supabase.from('waypoints').update({ visit_order: wp.visit_order }).eq('id', wp.id)));
     setOptimizing(false);
   };
 
@@ -272,168 +254,148 @@ export default function ItineraryBuilder() {
   const visited = waypoints.filter(w => w.status === 'visited').length;
 
   return (
-    <div className="page-container fade-in">
-      <div className="page-header">
-        <h1>Itinerary Builder</h1>
-        <p>Build and optimize your travel schedule with drag-and-drop simplicity</p>
-      </div>
-
-      <div className="builder-layout">
-        {/* Trip Selector */}
-        <div className="trip-selector glass-card">
-          <div className="selector-header">
-            <h3>Your Trips</h3>
-            <button className="btn btn-primary btn-xs" onClick={() => setShowTripModal(true)}>
-              <Plus size={14} /> New Trip
-            </button>
-          </div>
-          <div className="trip-list">
-            {trips.length === 0 ? (
-              <div className="empty-state" style={{ padding: 24 }}>
-                <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>No trips yet. Create one!</p>
-              </div>
-            ) : (
-              trips.map(trip => (
-                <button
-                  key={trip.id}
-                  className={`trip-select-item ${activeTrip?.id === trip.id ? 'active' : ''}`}
-                  onClick={() => setActiveTrip(trip)}
-                >
-                  <div>
-                    <div className="trip-item-name">{trip.title}</div>
-                    <div className="trip-item-dest">
-                      <MapPin size={11} /> {trip.destination}
-                    </div>
-                  </div>
-                  <div className="trip-item-dates">
-                    <Calendar size={11} />
-                    {new Date(trip.start_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                  </div>
-                </button>
-              ))
-            )}
-          </div>
-        </div>
-
-        {/* Waypoints */}
-        <div className="waypoints-panel">
-          {!activeTrip ? (
-            <div className="empty-state glass-card" style={{ padding: 60 }}>
-              <MapPin size={40} opacity={0.3} />
-              <h3>Select a trip to build itinerary</h3>
-              <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>Choose from the left or create a new trip</p>
+    <main className="flex-1 flex flex-col md:flex-row h-[calc(100vh-4rem)] relative overflow-hidden">
+      
+      {/* Left Panel: Itinerary Builder / Trip Selector */}
+      <section className="w-full md:w-[45%] lg:w-[40%] h-full bg-surface-container-lowest border-r border-surface-dim flex flex-col overflow-y-auto pb-24 md:pb-0 z-10 shadow-[4px_0_24px_rgba(47,65,86,0.04)] relative">
+        {!activeTrip ? (
+          <div className="p-6 flex flex-col gap-4">
+            <div className="flex justify-between items-center mb-4 border-b border-surface-dim pb-3">
+              <h3 className="font-h3 text-primary">Your Trips</h3>
+              <button className="bg-primary-container text-on-primary-container hover:bg-primary-container/90 px-3 py-1.5 rounded-lg font-label-sm transition-colors flex items-center gap-1" onClick={() => setShowTripModal(true)}>
+                <span className="material-symbols-outlined text-[16px]">add</span> New
+              </button>
             </div>
-          ) : (
-            <>
-              <div className="waypoints-header glass-card">
-                <div>
-                  <h2>{activeTrip.title}</h2>
-                  <div style={{ display: 'flex', gap: 16, alignItems: 'center', marginTop: 6, flexWrap: 'wrap' }}>
-                    <span className="badge badge-teal">
-                      <MapPin size={10} /> {activeTrip.destination}
-                    </span>
-                    <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                      {visited}/{waypoints.length} visited
-                    </span>
-                  </div>
-                </div>
-                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                  {/* Transport mode */}
-                  <div className="transport-selector">
-                    {TRANSPORT_MODES.map(({ key, icon: Icon, label }) => (
-                      <button
-                        key={key}
-                        className={`transport-btn ${transport === key ? 'active' : ''}`}
-                        onClick={() => setTransport(key)}
-                      >
-                        <Icon size={14} /> {label}
-                      </button>
-                    ))}
-                  </div>
+            
+            <div className="flex flex-col gap-2">
+              {trips.length === 0 ? (
+                <p className="text-on-surface-variant font-body-sm text-center py-8">No trips yet. Create one!</p>
+              ) : (
+                trips.map(trip => (
                   <button
-                    className="btn btn-secondary"
-                    onClick={handleOptimize}
-                    disabled={optimizing || waypoints.length < 3}
+                    key={trip.id}
+                    className="text-left p-4 rounded-xl transition-colors border bg-surface border-surface-dim hover:bg-surface-container"
+                    onClick={() => setActiveTrip(trip)}
                   >
-                    {optimizing ? <Loader2 size={14} className="spin-anim" /> : <Zap size={14} />}
-                    Auto-optimize
+                    <div className="font-h3 text-[16px] mb-1 line-clamp-1">{trip.title}</div>
+                    <div className="font-body-sm flex items-center gap-1 mb-2 text-on-surface-variant">
+                      <span className="material-symbols-outlined text-[14px]">location_on</span> {trip.destination}
+                    </div>
+                    <div className="font-label-sm flex items-center gap-1 text-outline">
+                      <span className="material-symbols-outlined text-[14px]">calendar_today</span>
+                      {new Date(trip.start_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                    </div>
                   </button>
-                  <button className="btn btn-primary" onClick={() => setShowWpModal(true)}>
-                    <Plus size={14} /> Add Stop
+                ))
+              )}
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* Itinerary Header */}
+            <div className="p-6 border-b border-surface-dim bg-surface-container-lowest sticky top-0 z-20">
+              <div className="flex justify-between items-start mb-4">
+                <div>
+                  <h1 className="font-h2 text-on-surface">{activeTrip.title}</h1>
+                  <p className="font-body-sm text-on-surface-variant mt-1">
+                    {new Date(activeTrip.start_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} - {new Date(activeTrip.end_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  <button className="bg-surface-container hover:bg-surface-container-high text-on-surface p-2 rounded-lg transition-colors" onClick={() => setActiveTrip(null)}>
+                    <span className="material-symbols-outlined text-[20px]">close</span>
+                  </button>
+                  <button className="bg-primary-container text-on-primary-container hover:bg-primary-container/90 px-4 py-2 rounded-lg font-label-md transition-colors flex items-center gap-2" onClick={() => setShowWpModal(true)}>
+                    <span className="material-symbols-outlined text-[18px]">add</span> Stop
                   </button>
                 </div>
               </div>
 
-              {/* Progress bar */}
-              {waypoints.length > 0 && (
-                <div style={{ marginBottom: 16 }}>
-                  <div className="rating-bar">
-                    <div className="rating-fill" style={{ width: `${(visited / waypoints.length) * 100}%`, background: 'linear-gradient(90deg, var(--accent-green), #34d399)' }} />
-                  </div>
+              {/* Action Buttons */}
+              <div className="flex flex-wrap items-center justify-between gap-2 bg-surface-container-low p-3 rounded-xl border border-surface-dim mt-4">
+                <div className="flex bg-surface-container-lowest border border-surface-dim rounded-lg overflow-hidden">
+                  {TRANSPORT_MODES.map(({ key, icon, label }) => (
+                    <button
+                      key={key}
+                      title={label}
+                      className={`p-2 transition-colors flex items-center justify-center ${transport === key ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:bg-surface'}`}
+                      onClick={() => setTransport(key)}
+                    >
+                      <span className="material-symbols-outlined text-[18px]">{icon}</span>
+                    </button>
+                  ))}
                 </div>
-              )}
+                <button className="bg-surface-container-lowest border border-surface-dim hover:bg-surface-container text-on-surface px-3 py-2 rounded-lg font-label-sm transition-colors flex items-center gap-1" onClick={handleOptimize} disabled={optimizing || waypoints.length < 3}>
+                  {optimizing ? <span className="material-symbols-outlined animate-spin text-[16px]">refresh</span> : <span className="material-symbols-outlined text-[16px]">bolt</span>}
+                  Optimize Route
+                </button>
+              </div>
+            </div>
 
+            {/* Timeline List */}
+            <div className="p-6 relative flex-1">
+              {waypoints.length > 0 && <div className="absolute left-[42px] top-8 bottom-8 w-0.5 bg-secondary/20"></div>}
+              
               {loading ? (
-                <div style={{ display: 'flex', justifyContent: 'center', padding: 40 }}>
-                  <Loader2 size={28} className="spin-anim" style={{ color: 'var(--accent-teal)' }} />
+                <div className="flex justify-center py-12">
+                  <span className="material-symbols-outlined animate-spin text-primary text-3xl">refresh</span>
                 </div>
               ) : waypoints.length === 0 ? (
-                <div className="empty-state glass-card" style={{ padding: 48 }}>
-                  <Navigation2 size={36} opacity={0.3} />
-                  <h3>No stops yet</h3>
-                  <p>Add your first waypoint to start building the itinerary</p>
-                  <button className="btn btn-primary" onClick={() => setShowWpModal(true)}>
-                    <Plus size={16} /> Add First Stop
-                  </button>
+                <div className="flex flex-col items-center justify-center py-16 text-center text-outline">
+                  <span className="material-symbols-outlined text-5xl mb-4 opacity-50">format_list_bulleted</span>
+                  <h3 className="font-h3 text-on-surface-variant mb-2">No stops yet</h3>
+                  <p className="font-body-sm">Add your first waypoint to start building the itinerary.</p>
                 </div>
               ) : (
                 <DragDropContext onDragEnd={handleDragEnd}>
                   <Droppable droppableId="waypoints">
                     {(provided) => (
-                      <div
-                        className="waypoints-list"
-                        {...provided.droppableProps}
-                        ref={provided.innerRef}
-                      >
+                      <div className="flex flex-col gap-4 relative z-10" {...provided.droppableProps} ref={provided.innerRef}>
                         {waypoints.map((wp, index) => (
                           <Draggable key={wp.id} draggableId={wp.id} index={index}>
                             {(provided, snapshot) => (
                               <motion.div
                                 ref={provided.innerRef}
                                 {...provided.draggableProps}
-                                className={`waypoint-card glass-card ${snapshot.isDragging ? 'is-dragging' : ''} ${wp.status === 'visited' ? 'visited' : ''}`}
+                                className={`flex items-start gap-4 group ${snapshot.isDragging ? 'z-50 opacity-90 scale-[1.02]' : ''}`}
                                 layout
                               >
-                                <div className="wp-order">{index + 1}</div>
-                                <div {...provided.dragHandleProps} className="drag-handle">
-                                  <GripVertical size={18} />
+                                <div className="flex flex-col items-center min-w-[48px] pt-2">
+                                  <span className="font-label-sm text-on-surface">{`0${(9 + index) % 24}:00`.slice(-5)}</span>
+                                  <div className={`w-4 h-4 rounded-full border-4 border-surface-container-lowest mt-2 shadow-sm z-10 ${wp.status === 'visited' ? 'bg-secondary' : 'bg-primary'}`}></div>
                                 </div>
-                                <div className="wp-info">
-                                  <div className="wp-name">{wp.place_name}</div>
-                                  {wp.estimated_duration && (
-                                    <div className="wp-duration">
-                                      <Clock size={11} /> {wp.estimated_duration}
+                                
+                                <div className={`flex-1 bg-white/80 backdrop-blur-xl border shadow-[0_4px_24px_rgba(47,65,86,0.04)] rounded-xl p-4 flex gap-3 transition-colors ${wp.status === 'visited' ? 'border-secondary/30 bg-secondary/5' : 'border-surface-dim hover:border-inverse-primary'}`}>
+                                  <div {...provided.dragHandleProps} className="pt-1 text-surface-dim hover:text-on-surface cursor-grab active:cursor-grabbing">
+                                    <span className="material-symbols-outlined text-[20px]">drag_indicator</span>
+                                  </div>
+                                  
+                                  <div className="flex-1 flex justify-between items-start">
+                                    <div>
+                                      <span className="inline-block px-2 py-0.5 bg-primary-fixed text-on-primary-fixed text-[10px] font-bold rounded-md uppercase tracking-wider mb-2">Stop {index + 1}</span>
+                                      <h3 className={`font-h3 text-[16px] mb-1 ${wp.status === 'visited' ? 'text-on-surface-variant line-through' : 'text-on-surface'}`}>{wp.place_name}</h3>
+                                      {wp.estimated_duration && (
+                                        <div className="font-body-sm text-on-surface-variant flex items-center gap-1">
+                                          <span className="material-symbols-outlined text-[14px]">schedule</span> {wp.estimated_duration}
+                                        </div>
+                                      )}
                                     </div>
-                                  )}
-                                </div>
-                                <div className="wp-actions">
-                                  <button
-                                    className={`wp-status-btn ${wp.status === 'visited' ? 'done' : ''}`}
-                                    onClick={() => handleToggleVisited(wp)}
-                                    title="Mark visited"
-                                  >
-                                    {wp.status === 'visited'
-                                      ? <CheckCircle size={18} style={{ color: 'var(--accent-green)' }} />
-                                      : <Circle size={18} style={{ color: 'var(--text-muted)' }} />
-                                    }
-                                  </button>
-                                  <button
-                                    className="btn btn-danger"
-                                    style={{ padding: '6px 8px' }}
-                                    onClick={() => handleDeleteWp(wp.id)}
-                                  >
-                                    <Trash2 size={14} />
-                                  </button>
+                                    <div className="flex gap-1 items-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                      <button 
+                                        className={`p-1.5 rounded-full transition-colors ${wp.status === 'visited' ? 'text-secondary hover:bg-secondary/10' : 'text-outline hover:bg-surface-variant'}`}
+                                        onClick={() => handleToggleVisited(wp)}
+                                        title={wp.status === 'visited' ? "Mark unvisited" : "Mark visited"}
+                                      >
+                                        <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: wp.status === 'visited' ? "'FILL' 1" : "'FILL' 0" }}>check_circle</span>
+                                      </button>
+                                      <button 
+                                        className="p-1.5 rounded-full text-error/70 hover:text-error hover:bg-error/10 transition-colors"
+                                        onClick={() => handleDeleteWp(wp.id)}
+                                      >
+                                        <span className="material-symbols-outlined text-[20px]">delete</span>
+                                      </button>
+                                    </div>
+                                  </div>
                                 </div>
                               </motion.div>
                             )}
@@ -445,22 +407,39 @@ export default function ItineraryBuilder() {
                   </Droppable>
                 </DragDropContext>
               )}
-            </>
-          )}
+            </div>
+          </>
+        )}
+      </section>
+
+      {/* Right Panel: Map Canvas */}
+      <section className="hidden md:block md:w-[55%] lg:w-[60%] h-full bg-surface relative">
+        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1524661135-423995f22d0b?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80')] bg-cover bg-center map-style opacity-70"></div>
+        <div className="absolute top-6 right-6 flex flex-col gap-2">
+          <button className="w-10 h-10 bg-white/90 backdrop-blur-md rounded-xl shadow-sm border border-surface-dim flex items-center justify-center text-on-surface hover:bg-white transition-colors">
+            <span className="material-symbols-outlined">layers</span>
+          </button>
+          <button className="w-10 h-10 bg-white/90 backdrop-blur-md rounded-xl shadow-sm border border-surface-dim flex items-center justify-center text-on-surface hover:bg-white transition-colors">
+            <span className="material-symbols-outlined">my_location</span>
+          </button>
         </div>
-      </div>
+        {activeTrip && (
+          <div className="absolute bottom-6 right-6 bg-white/80 backdrop-blur-xl border border-surface-dim shadow-[0_12px_32px_rgba(47,65,86,0.08)] rounded-2xl p-4 flex items-center gap-4">
+            <div className="text-center">
+              <span className="material-symbols-outlined text-secondary text-[32px]">partly_cloudy_day</span>
+            </div>
+            <div>
+              <p className="font-label-md text-on-surface text-[16px]">{activeTrip.destination}</p>
+              <p className="font-h3 text-on-surface">22°C</p>
+            </div>
+          </div>
+        )}
+      </section>
 
       <AnimatePresence>
         {showTripModal && <TripModal onClose={() => setShowTripModal(false)} onCreated={(t) => { setActiveTrip(t); fetchTrips(); }} />}
-        {showWpModal && activeTrip && (
-          <AddWaypointModal
-            tripId={activeTrip.id}
-            onClose={() => setShowWpModal(false)}
-            onAdded={handleWaypointAdded}
-            savedPlaces={savedPlaces}
-          />
-        )}
+        {showWpModal && activeTrip && <AddWaypointModal tripId={activeTrip.id} onClose={() => setShowWpModal(false)} onAdded={handleWaypointAdded} savedPlaces={savedPlaces} />}
       </AnimatePresence>
-    </div>
+    </main>
   );
 }

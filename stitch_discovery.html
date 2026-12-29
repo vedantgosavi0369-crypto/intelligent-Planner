@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>TravelBuddy - Nearby Suggestions</title>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Theme Configuration -->
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-low": "#f8f2ee",
+                        "surface-container": "#f3ede9",
+                        "on-primary-fixed-variant": "#36485d",
+                        "inverse-primary": "#b5c8e2",
+                        "surface-dim": "#dfd9d5",
+                        "on-secondary-fixed-variant": "#244c5b",
+                        "on-secondary-fixed": "#001f29",
+                        "primary": "#182b3f",
+                        "on-surface": "#1d1b19",
+                        "inverse-on-surface": "#f6f0ec",
+                        "primary-container": "#2f4156",
+                        "background": "#fef8f4",
+                        "surface-bright": "#fef8f4",
+                        "on-error-container": "#93000a",
+                        "secondary": "#3d6374",
+                        "on-background": "#1d1b19",
+                        "secondary-fixed": "#c1e8fc",
+                        "primary-fixed": "#d1e4ff",
+                        "on-secondary-container": "#426878",
+                        "tertiary-fixed": "#d4e5f2",
+                        "error": "#ba1a1a",
+                        "surface": "#fef8f4",
+                        "error-container": "#ffdad6",
+                        "secondary-container": "#bee6f9",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary-container": "#9aadc6",
+                        "on-tertiary-fixed": "#0d1d27",
+                        "on-error": "#ffffff",
+                        "on-tertiary-container": "#9daeba",
+                        "surface-container-highest": "#e7e1dd",
+                        "on-tertiary-fixed-variant": "#394953",
+                        "on-secondary": "#ffffff",
+                        "on-primary": "#ffffff",
+                        "on-primary-fixed": "#081d30",
+                        "secondary-fixed-dim": "#a5ccdf",
+                        "surface-tint": "#4e6076",
+                        "outline": "#74777d",
+                        "on-tertiary": "#ffffff",
+                        "tertiary-fixed-dim": "#b8c9d6",
+                        "tertiary-container": "#32424c",
+                        "tertiary": "#1c2c36",
+                        "primary-fixed-dim": "#b5c8e2",
+                        "on-surface-variant": "#44474c",
+                        "surface-variant": "#e7e1dd",
+                        "surface-container-high": "#ede7e3",
+                        "outline-variant": "#c4c6cd",
+                        "inverse-surface": "#32302e"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin": "2rem",
+                        "2xl": "3rem",
+                        "xs": "0.25rem",
+                        "xl": "2rem",
+                        "sm": "0.5rem",
+                        "md": "1rem",
+                        "lg": "1.5rem",
+                        "gutter": "1.5rem"
+                    },
+                    "fontFamily": {
+                        "label-md": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "h3": ["Inter"],
+                        "h1": ["Inter"],
+                        "body-md": ["Inter"],
+                        "h2": ["Inter"],
+                        "label-sm": ["Inter"]
+                    },
+                    "fontSize": {
+                        "label-md": ["14px", { "lineHeight": "1", "letterSpacing": "0.01em", "fontWeight": "600" }],
+                        "body-sm": ["14px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "h3": ["24px", { "lineHeight": "1.3", "fontWeight": "600" }],
+                        "h1": ["40px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "h2": ["32px", { "lineHeight": "1.25", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "label-sm": ["12px", { "lineHeight": "1", "fontWeight": "500" }]
+                    }
+                }
+            }
+        }
+    </script>
+<!-- Google Fonts & Material Symbols -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen pb-24 pt-16 antialiased">
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full z-50 border-b border-surface-variant bg-surface-container-lowest/80 backdrop-blur-xl shadow-sm flex justify-between items-center h-16 px-6">
+<div class="flex items-center gap-3">
+<img alt="TravelBuddy Logo" class="w-8 h-8 rounded-full border border-surface-variant object-cover" data-alt="A minimalist, modern app logo for TravelBuddy featuring a stylized compass or location pin, set against a clean, light-mode background. The color palette utilizes sophisticated navy and soft sky blue tones, conveying a sense of reliability, high-end concierge service, and seamless travel planning." src="https://lh3.googleusercontent.com/aida/ADBb0uimay9OdR8BS3RLJOOHCFSIztlojritt1VMYdAQmYZhHsYnxsu44hwSknjmnUfnVR2_f1f2duMRTPuXqRAZ1U4slFjuoNXu9q5HJwGaOyhggJW8SdHVFJqPKvQANsHT2Dpj-vV6PpASjImJGAqPSz56ucX5bTJmmIq6pK91aGVOAmuHJiJtTbOoqdF762y9fR17vZ2k5b1g_c78XY53VGEaxPWDnGHIoLXFsl6yVhGa71FgwNQDSyhPMIslUSfQCO53lRFOBriHqA"/>
+<span class="font-h3 text-h3 text-primary tracking-tight">TravelBuddy</span>
+</div>
+<button class="text-primary hover:bg-surface-container/50 active:scale-95 duration-200 p-2 rounded-full transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+</header>
+<!-- Main Content -->
+<main class="max-w-7xl mx-auto px-6 py-8">
+<!-- Header & Time Context -->
+<section class="mb-8">
+<div class="inline-flex items-center gap-2 px-3 py-1.5 bg-secondary-fixed text-on-secondary-fixed rounded-full mb-4">
+<span class="material-symbols-outlined text-sm">schedule</span>
+<span class="font-label-md text-label-md">3.5 hours available</span>
+</div>
+<h1 class="font-h1 text-h1 text-primary mb-2">Nearby Suggestions</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant">Perfectly timed activities for your afternoon gap.</p>
+</section>
+<!-- AI Context Banner -->
+<section class="mb-10 bg-surface-container-lowest/80 backdrop-blur-md border border-inverse-primary/40 rounded-xl p-5 flex gap-4 shadow-[0px_12px_32px_rgba(47,65,86,0.06)] items-start">
+<div class="p-2 bg-tertiary-fixed rounded-full flex-shrink-0 text-on-tertiary-fixed">
+<span class="material-symbols-outlined text-xl">auto_awesome</span>
+</div>
+<div>
+<h3 class="font-h3 text-h3 text-primary mb-1">AI Curated for You</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Based on your current location and your saved preference for modern art and quick bites, we've found optimal spots that fit within your 3.5-hour window, including estimated transit times.</p>
+</div>
+</section>
+<!-- Suggestions Grid (Bento Style) -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+<!-- Primary Suggestion (Large Card) -->
+<div class="md:col-span-8 bg-surface-container-lowest/90 backdrop-blur-md border border-inverse-primary/30 rounded-xl overflow-hidden shadow-[0px_12px_32px_rgba(47,65,86,0.05)] relative flex flex-col sm:flex-row group cursor-pointer hover:shadow-[0px_16px_40px_rgba(47,65,86,0.08)] transition-all duration-300">
+<div class="w-full sm:w-5/12 h-64 sm:h-auto relative">
+<img class="w-full h-full object-cover" data-alt="A stunning architectural photograph of a modern, expansive art gallery interior. Natural light floods through large glass panels, illuminating smooth, minimalist white walls and elegant wooden flooring. The scene is airy, sophisticated, and serene, capturing the essence of a high-end cultural destination perfectly suited for a calm afternoon visit." src="https://lh3.googleusercontent.com/aida/ADBb0ug-VlYJMYk-SBeCj0UtN7EqQ45oBde8Yg2gLRcl0h2i6sMnqgjMC3AzFo0E3xfFcqHluD6ldRJyvO_3Zp-ijQx9xd9eIJvO0SIQ-omaAf0p9MScWggqXCb5YsSoGQN7T5cy-FcRA4OYjnxlmBwTVJMd0rIz9lFRXFVu_rAgz3GJ0OejHUaJvLRJQ7tAvm2yDDdeiOC9ZU5gyZ8bExqKizJ9mN8ydYN7C9zhb_CWzAvF6_MUWE9vuqW7xnPjj_gKdu20-UJRW3C4PQ"/>
+</div>
+<div class="p-6 flex flex-col justify-between w-full sm:w-7/12">
+<div>
+<div class="flex justify-between items-start mb-4">
+<span class="bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm px-2.5 py-1 rounded-md">Museum</span>
+<button class="text-outline hover:text-primary transition-colors">
+<span class="material-symbols-outlined">bookmark_border</span>
+</button>
+</div>
+<h2 class="font-h2 text-h2 text-primary mb-2">Contemporary Arts Center</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-6">Explore the new interactive light exhibition. The space is uncrowded right now, making it ideal for a focused, 2-hour immersive experience.</p>
+</div>
+<div class="flex items-center gap-6 border-t border-surface-variant pt-4">
+<div class="flex items-center gap-1.5 text-on-surface-variant">
+<span class="material-symbols-outlined text-sm">directions_walk</span>
+<span class="font-label-sm text-label-sm">12 min</span>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface-variant">
+<span class="material-symbols-outlined text-sm">hourglass_empty</span>
+<span class="font-label-sm text-label-sm">Est. 2 hrs</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Secondary Suggestion (Small Card) -->
+<div class="md:col-span-4 bg-surface-container-lowest/90 backdrop-blur-md border border-inverse-primary/30 rounded-xl overflow-hidden shadow-[0px_12px_32px_rgba(47,65,86,0.05)] flex flex-col group cursor-pointer hover:shadow-[0px_16px_40px_rgba(47,65,86,0.08)] transition-all duration-300">
+<div class="h-48 relative">
+<img class="w-full h-full object-cover" data-alt="An inviting, high-quality image of a chic, minimalist cafe interior. A perfectly crafted artisanal latte sits on a light oak table alongside a delicate pastry. The lighting is soft and bright, highlighting clean lines, subtle greenery in the background, and a calming, premium atmosphere ideal for a quick, relaxing break." src="https://lh3.googleusercontent.com/aida/ADBb0ugJL8C93PEcroHr2tGX2lqJ6ZDu-YSG51WgIa3at2y2sBcNz--G14rsVffAgWVFbV9BnmsKN3hgxwX5PGDMLfzToH7f6bCSh2HagmBIlJitCRk7Ebom-q3Z5Io6_EC-6wO_Q5IEZtrh6AT9_Er6_tD5_dKVoX605lKy8SUJlfQbV66BEaX3wvPoereHo8mNqUgyZTLx94poo5xOmIMwzCdviroIeQ2A8SJzlXP42cL8xjlDBOEB-XGGK8UyfBXdfv0c--26ziByaw"/>
+</div>
+<div class="p-5 flex flex-col flex-grow justify-between">
+<div>
+<div class="flex justify-between items-start mb-3">
+<span class="bg-secondary-fixed-dim text-on-secondary-fixed font-label-sm text-label-sm px-2.5 py-1 rounded-md">Cafe</span>
+<button class="text-outline hover:text-primary transition-colors">
+<span class="material-symbols-outlined">bookmark_border</span>
+</button>
+</div>
+<h3 class="font-h3 text-h3 text-primary mb-1">Lumina Roasters</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-4">Highly rated single-origin espresso and quiet seating.</p>
+</div>
+<div class="flex items-center gap-4 border-t border-surface-variant pt-3 mt-auto">
+<div class="flex items-center gap-1.5 text-on-surface-variant">
+<span class="material-symbols-outlined text-sm">directions_transit</span>
+<span class="font-label-sm text-label-sm">5 min</span>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface-variant">
+<span class="material-symbols-outlined text-sm">hourglass_empty</span>
+<span class="font-label-sm text-label-sm">Est. 45 min</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 border-t border-surface-variant bg-surface-container-lowest/90 backdrop-blur-lg shadow-[0_-4px_24px_rgba(47,65,86,0.04)] h-20 flex justify-around items-center px-4 pb-safe">
+<!-- Itinerary (Inactive) -->
+<button class="flex flex-col items-center justify-center text-outline hover:text-on-surface-variant active:scale-90 duration-150 px-3 py-1.5 transition-colors">
+<span class="material-symbols-outlined mb-1 text-[24px]">event_note</span>
+<span class="font-label-sm text-label-sm text-[10px] font-medium">Itinerary</span>
+</button>
+<!-- Explore (Active - Semantic Match for Nearby Suggestions) -->
+<button class="flex flex-col items-center justify-center text-on-surface bg-surface-variant rounded-xl px-4 py-1.5 active:scale-90 duration-150 transition-all">
+<span class="material-symbols-outlined mb-1 text-[24px]" style="font-variation-settings: 'FILL' 1;">explore</span>
+<span class="font-label-sm text-label-sm text-[10px] font-medium">Explore</span>
+</button>
+<!-- Saved (Inactive) -->
+<button class="flex flex-col items-center justify-center text-outline hover:text-on-surface-variant active:scale-90 duration-150 px-3 py-1.5 transition-colors">
+<span class="material-symbols-outlined mb-1 text-[24px]">bookmark</span>
+<span class="font-label-sm text-label-sm text-[10px] font-medium">Saved</span>
+</button>
+<!-- Profile (Inactive) -->
+<button class="flex flex-col items-center justify-center text-outline hover:text-on-surface-variant active:scale-90 duration-150 px-3 py-1.5 transition-colors">
+<span class="material-symbols-outlined mb-1 text-[24px]">person</span>
+<span class="font-label-sm text-label-sm text-[10px] font-medium">Profile</span>
+</button>
+</nav>
+</body></html>

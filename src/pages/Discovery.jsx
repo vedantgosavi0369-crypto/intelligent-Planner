@@ -3,12 +3,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { searchPlaces, getPlaceDetails, getPlaceTips } from '../lib/places';
 import { geocodePlace } from '../lib/geocoding';
 import useAppStore from '../store/useAppStore';
-import {
-  Search, MapPin, Star, Heart, HeartOff, Clock, Globe,
-  Phone, X, Loader2, Filter, LocateFixed,
-  Users, MessageSquare, TrendingUp, Info
-} from 'lucide-react';
-import './Discovery.css';
 
 const CATEGORIES = [
   { id: '', label: 'All', query: '' },
@@ -24,16 +18,11 @@ const CATEGORIES = [
 function StarRating({ rating, max = 10 }) {
   const normalized = (rating / max) * 5;
   return (
-    <div className="star-rating">
+    <div className="flex items-center gap-1 text-secondary">
       {[1, 2, 3, 4, 5].map(i => (
-        <Star
-          key={i}
-          size={13}
-          fill={i <= Math.round(normalized) ? 'var(--accent-amber)' : 'none'}
-          stroke={i <= Math.round(normalized) ? 'var(--accent-amber)' : 'var(--text-muted)'}
-        />
+        <span key={i} className="material-symbols-outlined text-sm" style={{ fontVariationSettings: i <= Math.round(normalized) ? "'FILL' 1" : "'FILL' 0" }}>star</span>
       ))}
-      <span className="rating-text">{(rating / 2).toFixed(1)}</span>
+      <span className="font-label-sm ml-1">{(rating / 2).toFixed(1)}</span>
     </div>
   );
 }
@@ -68,224 +57,253 @@ function PlaceDetailModal({ place, onClose }) {
 
   return (
     <motion.div
-      className="modal-overlay"
+      className="fixed inset-0 z-[100] bg-primary/60 backdrop-blur-sm flex items-center justify-center p-4 md:p-8"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       onClick={onClose}
     >
       <motion.div
-        className="place-modal glass"
+        className="bg-surface-container-lowest w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl shadow-2xl flex flex-col"
         initial={{ opacity: 0, y: 40, scale: 0.96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 40, scale: 0.96 }}
         onClick={e => e.stopPropagation()}
       >
-        {/* Modal Header */}
-        <div className="modal-header">
+        <div className="sticky top-0 bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant/30 p-6 flex justify-between items-start z-10">
           <div>
-            <h2 className="modal-place-name">{place.name}</h2>
-            <span className="badge badge-teal">{categories}</span>
+            <h2 className="font-h2 text-h2 text-primary">{place.name}</h2>
+            <div className="flex items-center gap-2 mt-2">
+              <span className="bg-primary-fixed text-on-primary-fixed font-label-sm px-2 py-1 rounded-md">{categories}</span>
+            </div>
           </div>
-          <div className="modal-actions">
+          <div className="flex items-center gap-2">
             <button
-              className={`btn ${isSaved ? 'btn-danger' : 'btn-secondary'}`}
+              className={`p-2 rounded-full border transition-colors flex items-center justify-center ${isSaved ? 'bg-error-container text-on-error-container border-error-container' : 'bg-surface text-on-surface border-outline-variant hover:bg-surface-variant'}`}
               onClick={() => toggleSavePlace(place)}
             >
-              {isSaved ? <HeartOff size={14} /> : <Heart size={14} />}
-              {isSaved ? 'Saved' : 'Save'}
+              <span className="material-symbols-outlined" style={{ fontVariationSettings: isSaved ? "'FILL' 1" : "'FILL' 0" }}>favorite</span>
             </button>
-            <button className="btn btn-ghost modal-close" onClick={onClose}>
-              <X size={18} />
+            <button className="p-2 rounded-full bg-surface text-on-surface border border-outline-variant hover:bg-surface-variant transition-colors flex items-center justify-center" onClick={onClose}>
+              <span className="material-symbols-outlined">close</span>
             </button>
           </div>
         </div>
 
-        {/* Address */}
-        {addr && (
-          <div className="modal-addr">
-            <MapPin size={13} style={{ color: 'var(--accent-teal)', flexShrink: 0 }} />
-            <span>{addr}</span>
-          </div>
-        )}
-
-        {loading ? (
-          <div className="modal-loading">
-            <Loader2 size={28} className="spin-anim" />
-            <span>Loading details & reviews...</span>
-          </div>
-        ) : (
-          <>
-            {/* Rating Overview */}
-            {details?.rating && (
-              <div className="rating-overview glass-card">
-                <div className="rating-big">
-                  <span className="rating-num">{(details.rating / 2).toFixed(1)}</span>
-                  <span className="rating-max">/5</span>
-                </div>
-                <div className="rating-details">
-                  <StarRating rating={details.rating} />
-                  <div className="rating-bar" style={{ marginTop: 8 }}>
-                    <div className="rating-fill" style={{ width: `${details.rating * 10}%` }} />
-                  </div>
-                  {details.stats?.total_ratings && (
-                    <div className="rating-count">
-                      <Users size={12} />
-                      {details.stats.total_ratings.toLocaleString()} ratings
-                    </div>
-                  )}
-                  {details.popularity && (
-                    <div className="popularity">
-                      <TrendingUp size={12} />
-                      Popularity: {(details.popularity * 100).toFixed(0)}%
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* Info Grid */}
-            <div className="info-grid">
-              {details?.hours?.display && (
-                <div className="info-item">
-                  <Clock size={14} style={{ color: 'var(--accent-teal)' }} />
-                  <div>
-                    <div className="info-label">Hours</div>
-                    <div className="info-val">{details.hours.display}</div>
-                  </div>
-                </div>
-              )}
-              {details?.tel && (
-                <div className="info-item">
-                  <Phone size={14} style={{ color: 'var(--accent-amber)' }} />
-                  <div>
-                    <div className="info-label">Phone</div>
-                    <div className="info-val">{details.tel}</div>
-                  </div>
-                </div>
-              )}
-              {details?.website && (
-                <div className="info-item">
-                  <Globe size={14} style={{ color: '#a78bfa' }} />
-                  <div>
-                    <div className="info-label">Website</div>
-                    <a href={details.website} target="_blank" rel="noreferrer" className="info-link">
-                      Visit website
-                    </a>
-                  </div>
-                </div>
-              )}
-              {details?.price && (
-                <div className="info-item">
-                  <Info size={14} style={{ color: 'var(--accent-green)' }} />
-                  <div>
-                    <div className="info-label">Price Level</div>
-                    <div className="info-val">{'$'.repeat(details.price)}</div>
-                  </div>
-                </div>
-              )}
+        <div className="p-6 flex flex-col gap-6">
+          {addr && (
+            <div className="flex items-start gap-2 text-on-surface-variant bg-surface-container-low p-3 rounded-lg">
+              <span className="material-symbols-outlined text-secondary text-[20px]">location_on</span>
+              <span className="font-body-md text-body-md">{addr}</span>
             </div>
+          )}
 
-            {/* Description */}
-            {details?.description && (
-              <div className="place-desc">{details.description}</div>
-            )}
-
-            {/* Tips / Reviews */}
-            {tips.length > 0 && (
-              <div className="tips-section">
-                <h3 className="tips-title">
-                  <MessageSquare size={16} style={{ color: 'var(--accent-teal)' }} />
-                  Traveler Reviews & Tips
-                </h3>
-                <div className="tips-list">
-                  {tips.map((tip, i) => (
-                    <motion.div
-                      key={tip.id || i}
-                      className="tip-card glass-card"
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: i * 0.06 }}
-                    >
-                      <div className="tip-header">
-                        <div className="tip-avatar">
-                          {tip.user?.name?.[0] || '?'}
-                        </div>
-                        <div>
-                          <div className="tip-user">{tip.user?.name || 'Anonymous Traveler'}</div>
-                          {tip.created_at && (
-                            <div className="tip-date">
-                              {new Date(tip.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short' })}
-                            </div>
-                          )}
-                        </div>
-                        {tip.agree_count > 0 && (
-                          <span className="tip-likes">👍 {tip.agree_count}</span>
-                        )}
+          {loading ? (
+            <div className="flex flex-col items-center justify-center py-12 gap-4">
+              <span className="material-symbols-outlined animate-spin text-secondary text-4xl">refresh</span>
+              <span className="text-on-surface-variant">Loading details & reviews...</span>
+            </div>
+          ) : (
+            <>
+              {details?.rating && (
+                <div className="bg-surface-container-low border border-outline-variant/30 rounded-xl p-5 flex flex-col sm:flex-row gap-6 items-center">
+                  <div className="flex flex-col items-center">
+                    <div className="flex items-baseline gap-1">
+                      <span className="font-h1 text-h1 text-primary">{(details.rating / 2).toFixed(1)}</span>
+                      <span className="font-body-md text-on-surface-variant">/5</span>
+                    </div>
+                    <StarRating rating={details.rating} />
+                  </div>
+                  <div className="flex-1 flex flex-col gap-2 w-full sm:w-auto">
+                    {details.stats?.total_ratings && (
+                      <div className="flex items-center gap-2 text-on-surface-variant font-body-sm">
+                        <span className="material-symbols-outlined text-[16px]">group</span>
+                        {details.stats.total_ratings.toLocaleString()} ratings
                       </div>
-                      <p className="tip-text">{tip.text}</p>
-                    </motion.div>
-                  ))}
+                    )}
+                    {details.popularity && (
+                      <div className="flex items-center gap-2 text-on-surface-variant font-body-sm">
+                        <span className="material-symbols-outlined text-[16px]">trending_up</span>
+                        Popularity: {(details.popularity * 100).toFixed(0)}%
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {tips.length === 0 && !loading && (
-              <div className="no-tips">
-                <MessageSquare size={24} opacity={0.3} />
-                <p>No reviews available yet for this place.</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {details?.hours?.display && (
+                  <div className="flex gap-3 text-on-surface-variant">
+                    <span className="material-symbols-outlined text-secondary">schedule</span>
+                    <div>
+                      <div className="font-label-sm text-outline">Hours</div>
+                      <div className="font-body-md text-on-surface">{details.hours.display}</div>
+                    </div>
+                  </div>
+                )}
+                {details?.tel && (
+                  <div className="flex gap-3 text-on-surface-variant">
+                    <span className="material-symbols-outlined text-secondary">phone</span>
+                    <div>
+                      <div className="font-label-sm text-outline">Phone</div>
+                      <div className="font-body-md text-on-surface">{details.tel}</div>
+                    </div>
+                  </div>
+                )}
+                {details?.website && (
+                  <div className="flex gap-3 text-on-surface-variant">
+                    <span className="material-symbols-outlined text-secondary">language</span>
+                    <div>
+                      <div className="font-label-sm text-outline">Website</div>
+                      <a href={details.website} target="_blank" rel="noreferrer" className="font-body-md text-secondary hover:underline">Visit website</a>
+                    </div>
+                  </div>
+                )}
+                {details?.price && (
+                  <div className="flex gap-3 text-on-surface-variant">
+                    <span className="material-symbols-outlined text-secondary">payments</span>
+                    <div>
+                      <div className="font-label-sm text-outline">Price Level</div>
+                      <div className="font-body-md text-on-surface">{'$'.repeat(details.price)}</div>
+                    </div>
+                  </div>
+                )}
               </div>
-            )}
-          </>
-        )}
+
+              {details?.description && (
+                <div className="bg-surface-container-lowest border-l-4 border-secondary pl-4 py-2 mt-2">
+                  <p className="font-body-md text-on-surface-variant italic">{details.description}</p>
+                </div>
+              )}
+
+              {tips.length > 0 && (
+                <div className="mt-6">
+                  <h3 className="font-h3 text-h3 text-primary mb-4 flex items-center gap-2">
+                    <span className="material-symbols-outlined text-secondary">forum</span>
+                    Traveler Reviews
+                  </h3>
+                  <div className="space-y-4">
+                    {tips.map((tip, i) => (
+                      <div key={tip.id || i} className="bg-surface-container border border-outline-variant/20 rounded-xl p-4">
+                        <div className="flex justify-between items-start mb-2">
+                          <div className="flex items-center gap-3">
+                            <div className="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-md">
+                              {tip.user?.name?.[0] || '?'}
+                            </div>
+                            <div>
+                              <div className="font-label-md text-on-surface">{tip.user?.name || 'Anonymous Traveler'}</div>
+                              {tip.created_at && <div className="font-label-sm text-outline">{new Date(tip.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short' })}</div>}
+                            </div>
+                          </div>
+                          {tip.agree_count > 0 && <span className="text-secondary font-label-sm bg-secondary-fixed/50 px-2 py-1 rounded-md">👍 {tip.agree_count}</span>}
+                        </div>
+                        <p className="font-body-md text-on-surface-variant mt-2">{tip.text}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {tips.length === 0 && !loading && (
+                <div className="py-8 flex flex-col items-center justify-center text-outline text-center">
+                  <span className="material-symbols-outlined text-4xl mb-2 opacity-50">speaker_notes_off</span>
+                  <p>No reviews available yet for this place.</p>
+                </div>
+              )}
+            </>
+          )}
+        </div>
       </motion.div>
     </motion.div>
   );
 }
 
-function PlaceCard({ place, onViewDetails }) {
+function PlaceCard({ place, onViewDetails, isLarge }) {
   const { toggleSavePlace, savedPlaces } = useAppStore();
   const isSaved = savedPlaces.some(p => p.fsq_id === place.fsq_id);
   const category = place.categories?.[0]?.name || 'Place';
   const addr = place.location?.formatted_address || place.location?.locality || '';
 
-  return (
-    <motion.div
-      className="place-card glass-card"
-      layout
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.95 }}
-      whileHover={{ y: -4 }}
-    >
-      <div className="place-card-header">
-        <span className="badge badge-violet">{category}</span>
-        <button
-          className={`save-btn ${isSaved ? 'saved' : ''}`}
-          onClick={() => toggleSavePlace(place)}
-        >
-          <Heart size={16} fill={isSaved ? 'var(--accent-red)' : 'none'} stroke={isSaved ? 'var(--accent-red)' : 'currentColor'} />
-        </button>
-      </div>
-
-      <h3 className="place-name">{place.name}</h3>
-
-      {addr && (
-        <div className="place-addr">
-          <MapPin size={11} />
-          <span>{addr}</span>
+  if (isLarge) {
+    return (
+      <div 
+        className="md:col-span-8 bg-surface-container-lowest/90 backdrop-blur-md border border-inverse-primary/30 rounded-xl overflow-hidden shadow-[0px_12px_32px_rgba(47,65,86,0.05)] relative flex flex-col sm:flex-row group cursor-pointer hover:shadow-[0px_16px_40px_rgba(47,65,86,0.08)] transition-all duration-300"
+        onClick={() => onViewDetails(place)}
+      >
+        <div className="w-full sm:w-5/12 h-64 sm:h-auto relative bg-slate-200">
+          <img 
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" 
+            src={`https://source.unsplash.com/800x600/?${encodeURIComponent(category.toLowerCase())}`}
+            alt={category} 
+            onError={(e) => { e.target.style.display = 'none'; }}
+          />
         </div>
-      )}
-
-      <div className="place-card-footer">
-        {place.distance && (
-          <span className="place-dist">📍 {(place.distance / 1000).toFixed(1)} km</span>
-        )}
-        <button className="btn btn-primary btn-xs" onClick={() => onViewDetails(place)}>
-          Reviews & Details
-        </button>
+        <div className="p-6 flex flex-col justify-between w-full sm:w-7/12 bg-surface-container-lowest/90 z-10 relative">
+          <div>
+            <div className="flex justify-between items-start mb-4">
+              <span className="bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm px-2.5 py-1 rounded-md">{category}</span>
+              <button 
+                className={`transition-colors p-1 -mr-2 -mt-2 rounded-full ${isSaved ? 'text-error' : 'text-outline hover:text-primary'}`}
+                onClick={(e) => { e.stopPropagation(); toggleSavePlace(place); }}
+              >
+                <span className="material-symbols-outlined" style={{ fontVariationSettings: isSaved ? "'FILL' 1" : "'FILL' 0" }}>bookmark</span>
+              </button>
+            </div>
+            <h2 className="font-h2 text-h2 text-primary mb-2 line-clamp-1">{place.name}</h2>
+            {addr && <p className="font-body-sm text-body-sm text-on-surface-variant mb-6 line-clamp-2">{addr}</p>}
+          </div>
+          <div className="flex items-center gap-6 border-t border-surface-variant pt-4">
+            {place.distance && (
+              <div className="flex items-center gap-1.5 text-on-surface-variant">
+                <span className="material-symbols-outlined text-sm">directions_walk</span>
+                <span className="font-label-sm text-label-sm">{(place.distance / 1000).toFixed(1)} km</span>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
-    </motion.div>
+    );
+  }
+
+  return (
+    <div 
+      className="md:col-span-4 bg-surface-container-lowest/90 backdrop-blur-md border border-inverse-primary/30 rounded-xl overflow-hidden shadow-[0px_12px_32px_rgba(47,65,86,0.05)] flex flex-col group cursor-pointer hover:shadow-[0px_16px_40px_rgba(47,65,86,0.08)] transition-all duration-300"
+      onClick={() => onViewDetails(place)}
+    >
+      <div className="h-48 relative bg-slate-200 overflow-hidden">
+        <img 
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" 
+          src={`https://source.unsplash.com/800x600/?${encodeURIComponent(category.toLowerCase())}`}
+          alt={category} 
+          onError={(e) => { e.target.style.display = 'none'; }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent z-10 pointer-events-none"></div>
+      </div>
+      <div className="p-5 flex flex-col flex-grow justify-between bg-surface-container-lowest/90 z-10 relative">
+        <div>
+          <div className="flex justify-between items-start mb-3">
+            <span className="bg-secondary-fixed-dim text-on-secondary-fixed font-label-sm text-label-sm px-2.5 py-1 rounded-md">{category}</span>
+            <button 
+              className={`transition-colors p-1 -mr-2 -mt-2 rounded-full ${isSaved ? 'text-error' : 'text-outline hover:text-primary'}`}
+              onClick={(e) => { e.stopPropagation(); toggleSavePlace(place); }}
+            >
+              <span className="material-symbols-outlined" style={{ fontVariationSettings: isSaved ? "'FILL' 1" : "'FILL' 0" }}>bookmark</span>
+            </button>
+          </div>
+          <h3 className="font-h3 text-h3 text-primary mb-1 line-clamp-1">{place.name}</h3>
+          {addr && <p className="font-body-sm text-body-sm text-on-surface-variant mb-4 line-clamp-2">{addr}</p>}
+        </div>
+        
+        <div className="flex items-center gap-4 border-t border-surface-variant pt-3 mt-auto">
+          {place.distance && (
+            <div className="flex items-center gap-1.5 text-on-surface-variant">
+              <span className="material-symbols-outlined text-sm">directions_walk</span>
+              <span className="font-label-sm text-label-sm">{(place.distance / 1000).toFixed(1)} km</span>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -300,11 +318,9 @@ export default function Discovery() {
   const [error, setError] = useState('');
   const [searched, setSearched] = useState(false);
 
-  // Auto-trigger search when category changes (if location is filled)
   const handleCategoryChange = useCallback((catId) => {
     setCategory(catId);
     if (location.trim()) {
-      // Trigger after state update
       setTimeout(() => document.getElementById('discovery-search-btn')?.click(), 50);
     }
   }, [location]);
@@ -314,13 +330,11 @@ export default function Discovery() {
     if (!location.trim()) { setError('Please enter a location or use "Near Me"'); return; }
     setError(''); setLoading(true); setSearched(true);
 
-    // Pick the category's keyword or fall back to user's typed query
     const activeCat = CATEGORIES.find(c => c.id === category);
     const effectiveQuery = activeCat?.query || query || 'tourist attractions';
 
     try {
       let ll = null;
-
       if (userLocation && (location === userCity || !isNaN(parseFloat(location)))) {
         ll = `${userLocation.lat},${userLocation.lon}`;
       } else {
@@ -328,27 +342,19 @@ export default function Discovery() {
         if (geoResults.length > 0) ll = `${geoResults[0].lat},${geoResults[0].lon}`;
       }
 
-      const searchParams = {
-        query: effectiveQuery,
-        categories: category || undefined,
-        near: location,   // always pass text location for Nominatim fallback
-        limit: 20,
-        radius: 10000,
-      };
-
+      const searchParams = { query: effectiveQuery, categories: category || undefined, near: location, limit: 20, radius: 10000 };
       if (ll) searchParams.ll = ll;
 
       const places = await searchPlaces(searchParams);
       if (places.length === 0) setError('No places found. Try a broader search.');
       setResults(places);
     } catch (err) {
-      console.error('Search error:', err);
       setError(`Search failed: ${err.message || 'Please try again.'}`);
     } finally {
       setLoading(false);
     }
   }, [query, location, category, userLocation, userCity]);
-  // Auto-populate city when it becomes available
+
   useEffect(() => {
     if (userCity && !location) setLocation(userCity);
   }, [userCity]);
@@ -359,126 +365,125 @@ export default function Discovery() {
   };
 
   return (
-    <div className="page-container fade-in">
-      <div className="page-header">
-        <h1>Discover Places</h1>
-        <p>Search any destination to find top-rated places with real reviews from Foursquare</p>
-      </div>
+    <main className="max-w-7xl mx-auto px-6 py-8 flex flex-col gap-8">
+      {/* Header */}
+      <section className="mb-2">
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-secondary-fixed text-on-secondary-fixed rounded-full mb-4">
+          <span className="material-symbols-outlined text-sm">explore</span>
+          <span className="font-label-md text-label-md">Discover new places</span>
+        </div>
+        <h1 className="font-h1 text-h1 text-primary mb-2">Discovery</h1>
+        <p className="font-body-lg text-body-lg text-on-surface-variant">Search any destination to find top-rated places.</p>
+      </section>
 
       {/* Search Form */}
-      <form className="discovery-form glass-card" onSubmit={handleSearch}>
-        <div className="search-fields">
-          <div className="input-group search-loc">
-            <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span>📍 Location / City</span>
-              {(userLocation || userCity) && (
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  style={{ fontSize: 11, padding: '3px 10px', gap: 4 }}
-                  onClick={useMyLocation}
-                >
-                  <LocateFixed size={11} /> Near Me
-                </button>
-              )}
-            </label>
-            <input
-              className="input"
-              placeholder="e.g., Paris, Tokyo, New York..."
-              value={location}
-              onChange={e => setLocation(e.target.value)}
-              required
-            />
+      <section className="bg-surface-container-lowest/80 backdrop-blur-md border border-inverse-primary/40 rounded-xl p-6 shadow-[0px_12px_32px_rgba(47,65,86,0.06)]">
+        <form onSubmit={handleSearch} className="flex flex-col gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="flex flex-col gap-2">
+              <div className="flex justify-between items-center">
+                <label className="font-label-md text-primary">Location</label>
+                {(userLocation || userCity) && (
+                  <button type="button" className="text-secondary hover:text-primary font-label-sm flex items-center gap-1" onClick={useMyLocation}>
+                    <span className="material-symbols-outlined text-[14px]">my_location</span> Near Me
+                  </button>
+                )}
+              </div>
+              <input 
+                className="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2 font-body-md text-on-surface focus:outline-none focus:border-secondary transition-colors"
+                placeholder="e.g., Paris, Tokyo..."
+                value={location}
+                onChange={e => setLocation(e.target.value)}
+                required
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <label className="font-label-md text-primary">Keywords</label>
+              <input 
+                className="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2 font-body-md text-on-surface focus:outline-none focus:border-secondary transition-colors"
+                placeholder="e.g., museums, restaurants..."
+                value={query}
+                onChange={e => setQuery(e.target.value)}
+              />
+            </div>
           </div>
-          <div className="input-group search-query">
-            <label>🔍 What to find (optional)</label>
-            <input
-              className="input"
-              placeholder="e.g., museums, restaurants, parks..."
-              value={query}
-              onChange={e => setQuery(e.target.value)}
-            />
+          
+          <div className="flex flex-wrap gap-2 pt-2">
+            {CATEGORIES.map(cat => (
+              <button
+                key={cat.id}
+                type="button"
+                className={`px-3 py-1.5 rounded-full font-label-sm border transition-colors ${category === cat.id ? 'bg-secondary text-on-secondary border-secondary' : 'bg-surface text-on-surface border-outline-variant hover:bg-surface-variant'}`}
+                onClick={() => handleCategoryChange(cat.id)}
+              >
+                {cat.label}
+              </button>
+            ))}
           </div>
-          <button type="submit" id="discovery-search-btn" className="btn btn-primary search-btn" disabled={loading}>
-            {loading ? <Loader2 size={16} className="spin-anim" /> : <Search size={16} />}
-            {loading ? 'Searching...' : 'Search'}
-          </button>
-        </div>
 
-        {/* Category Filter */}
-        <div className="category-filters">
-          <Filter size={14} style={{ color: 'var(--text-muted)' }} />
-          {CATEGORIES.map(cat => (
-            <button
-              key={cat.id}
-              type="button"
-              className={`cat-btn ${category === cat.id ? 'active' : ''}`}
-              onClick={() => handleCategoryChange(cat.id)}
-            >
-              {cat.label}
+          {error && <div className="text-error font-body-sm mt-2">{error}</div>}
+
+          <div className="flex justify-end mt-2">
+            <button id="discovery-search-btn" type="submit" className="bg-primary text-on-primary rounded-lg px-6 py-2 font-label-md hover:bg-primary-container transition-colors flex items-center gap-2" disabled={loading}>
+              {loading ? <span className="material-symbols-outlined animate-spin">refresh</span> : <span className="material-symbols-outlined">search</span>}
+              {loading ? 'Searching...' : 'Search Places'}
             </button>
-          ))}
-        </div>
-
-        {error && <div className="search-error">{error}</div>}
-      </form>
+          </div>
+        </form>
+      </section>
 
       {/* Results */}
-      <AnimatePresence>
-        {loading && (
-          <div className="search-loading">
-            <Loader2 size={32} className="spin-anim" style={{ color: 'var(--accent-teal)' }} />
-            <span>Discovering amazing places...</span>
-          </div>
-        )}
+      <section>
+        <AnimatePresence mode="wait">
+          {loading && (
+            <motion.div key="loading" className="flex flex-col items-center justify-center py-16 gap-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <span className="material-symbols-outlined animate-spin text-secondary text-4xl">refresh</span>
+              <span className="text-on-surface-variant font-body-lg">Discovering amazing places...</span>
+            </motion.div>
+          )}
 
-        {!loading && searched && results.length === 0 && (
-          <div className="empty-state">
-            <Search size={40} opacity={0.3} />
-            <h3>No places found</h3>
-            <p>Try a different location or search term</p>
-          </div>
-        )}
+          {!loading && searched && results.length === 0 && (
+            <motion.div key="empty" className="flex flex-col items-center justify-center py-16 text-center gap-4 border-2 border-dashed border-outline-variant/50 rounded-xl" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <span className="material-symbols-outlined text-6xl text-outline-variant">search_off</span>
+              <h3 className="font-h3 text-primary">No places found</h3>
+              <p className="font-body-md text-on-surface-variant">Try a different location or search term</p>
+            </motion.div>
+          )}
 
-        {!loading && results.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-          >
-            <div className="results-header">
-              <h2>{results.length} places found</h2>
-              <span className="badge badge-teal">{location}</span>
-            </div>
-            <div className="places-grid">
-              {results.map(place => (
-                <PlaceCard
-                  key={place.fsq_id}
-                  place={place}
-                  onViewDetails={setSelectedPlace}
-                />
-              ))}
-            </div>
-          </motion.div>
-        )}
+          {!loading && results.length > 0 && (
+            <motion.div key="results" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <div className="flex justify-between items-end mb-6">
+                <h2 className="font-h2 text-primary">{results.length} places found</h2>
+                <span className="bg-secondary-fixed text-on-secondary-fixed font-label-sm px-3 py-1 rounded-full">{location}</span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+                {results.map((place, index) => (
+                  <PlaceCard key={place.fsq_id} place={place} onViewDetails={setSelectedPlace} isLarge={index % 3 === 0} />
+                ))}
+              </div>
+            </motion.div>
+          )}
 
-        {!searched && (
-          <div className="discovery-prompt">
-            <div className="prompt-icon">🌍</div>
-            <h3>Where do you want to go?</h3>
-            <p>Enter a city or destination above to discover top-rated places, read real traveler reviews, and save your favorites.</p>
-          </div>
-        )}
-      </AnimatePresence>
+          {!searched && !loading && (
+            <motion.div key="prompt" className="bg-tertiary-fixed border border-tertiary-fixed-dim rounded-xl p-6 flex flex-col md:flex-row gap-6 items-center md:items-start shadow-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <div className="w-16 h-16 rounded-full bg-white flex items-center justify-center text-tertiary shrink-0">
+                <span className="material-symbols-outlined text-[32px]">travel_explore</span>
+              </div>
+              <div className="text-center md:text-left">
+                <h3 className="font-h3 text-tertiary mb-2">Where do you want to go?</h3>
+                <p className="font-body-md text-on-tertiary-fixed-variant">Enter a city or destination above to discover top-rated places, read real traveler reviews, and save your favorites to build your perfect itinerary.</p>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </section>
 
       {/* Place Detail Modal */}
       <AnimatePresence>
         {selectedPlace && (
-          <PlaceDetailModal
-            place={selectedPlace}
-            onClose={() => setSelectedPlace(null)}
-          />
+          <PlaceDetailModal place={selectedPlace} onClose={() => setSelectedPlace(null)} />
         )}
       </AnimatePresence>
-    </div>
+    </main>
   );
 }

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>TravelBuddy - Home</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-low": "#f8f2ee",
+                        "surface-container": "#f3ede9",
+                        "on-primary-fixed-variant": "#36485d",
+                        "inverse-primary": "#b5c8e2",
+                        "surface-dim": "#dfd9d5",
+                        "on-secondary-fixed-variant": "#244c5b",
+                        "on-secondary-fixed": "#001f29",
+                        "primary": "#182b3f",
+                        "on-surface": "#1d1b19",
+                        "inverse-on-surface": "#f6f0ec",
+                        "primary-container": "#2f4156",
+                        "background": "#fef8f4",
+                        "surface-bright": "#fef8f4",
+                        "on-error-container": "#93000a",
+                        "secondary": "#3d6374",
+                        "on-background": "#1d1b19",
+                        "secondary-fixed": "#c1e8fc",
+                        "primary-fixed": "#d1e4ff",
+                        "on-secondary-container": "#426878",
+                        "tertiary-fixed": "#d4e5f2",
+                        "error": "#ba1a1a",
+                        "surface": "#fef8f4",
+                        "error-container": "#ffdad6",
+                        "secondary-container": "#bee6f9",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary-container": "#9aadc6",
+                        "on-tertiary-fixed": "#0d1d27",
+                        "on-error": "#ffffff",
+                        "on-tertiary-container": "#9daeba",
+                        "surface-container-highest": "#e7e1dd",
+                        "on-tertiary-fixed-variant": "#394953",
+                        "on-secondary": "#ffffff",
+                        "on-primary": "#ffffff",
+                        "on-primary-fixed": "#081d30",
+                        "secondary-fixed-dim": "#a5ccdf",
+                        "surface-tint": "#4e6076",
+                        "outline": "#74777d",
+                        "on-tertiary": "#ffffff",
+                        "tertiary-fixed-dim": "#b8c9d6",
+                        "tertiary-container": "#32424c",
+                        "tertiary": "#1c2c36",
+                        "primary-fixed-dim": "#b5c8e2",
+                        "on-surface-variant": "#44474c",
+                        "surface-variant": "#e7e1dd",
+                        "surface-container-high": "#ede7e3",
+                        "outline-variant": "#c4c6cd",
+                        "inverse-surface": "#32302e"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin": "2rem",
+                        "2xl": "3rem",
+                        "xs": "0.25rem",
+                        "xl": "2rem",
+                        "sm": "0.5rem",
+                        "md": "1rem",
+                        "lg": "1.5rem",
+                        "gutter": "1.5rem"
+                    },
+                    "fontFamily": {
+                        "label-md": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "h3": ["Inter"],
+                        "h1": ["Inter"],
+                        "body-md": ["Inter"],
+                        "h2": ["Inter"],
+                        "label-sm": ["Inter"]
+                    },
+                    "fontSize": {
+                        "label-md": ["14px", {"lineHeight": "1", "letterSpacing": "0.01em", "fontWeight": "600"}],
+                        "body-sm": ["14px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "h3": ["24px", {"lineHeight": "1.3", "fontWeight": "600"}],
+                        "h1": ["40px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                        "h2": ["32px", {"lineHeight": "1.25", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "label-sm": ["12px", {"lineHeight": "1", "fontWeight": "500"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #fef8f4; /* background */
+            color: #1d1b19; /* on-background */
+        }
+        .glass-card {
+            background-color: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(200, 217, 230, 0.3);
+            box-shadow: 0px 12px 32px rgba(47, 65, 86, 0.04);
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md antialiased pb-24 md:pb-0 pt-16 md:pt-24">
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-b border-sky-100/20 shadow-sm dark:shadow-none flex justify-between items-center h-16 px-6 w-full">
+<div class="flex items-center gap-4">
+<img alt="TravelBuddy Logo" class="w-8 h-8 rounded-full object-cover" data-alt="A sophisticated, minimalist travel logo avatar representing TravelBuddy. The design is clean, using a cool-toned palette of navy and teal against a pristine white background. The aesthetic is modern, professional, and slightly glassmorphic, conveying a sense of calm control and premium concierge service." src="https://lh3.googleusercontent.com/aida/ADBb0uimay9OdR8BS3RLJOOHCFSIztlojritt1VMYdAQmYZhHsYnxsu44hwSknjmnUfnVR2_f1f2duMRTPuXqRAZ1U4slFjuoNXu9q5HJwGaOyhggJW8SdHVFJqPKvQANsHT2Dpj-vV6PpASjImJGAqPSz56ucX5bTJmmIq6pK91aGVOAmuHJiJtTbOoqdF762y9fR17vZ2k5b1g_c78XY53VGEaxPWDnGHIoLXFsl6yVhGa71FgwNQDSyhPMIslUSfQCO53lRFOBriHqA"/>
+<span class="text-xl font-bold text-slate-800 dark:text-slate-100 font-['Inter'] font-semibold tracking-tight">TravelBuddy</span>
+</div>
+<!-- Desktop Nav Placeholder (Hidden on Mobile) -->
+<nav class="hidden md:flex items-center gap-8">
+<a class="text-slate-500 dark:text-slate-400 hover:bg-slate-100/50 dark:hover:bg-slate-800/50 transition-colors active:scale-95 duration-200 px-3 py-2 rounded-lg font-label-md text-label-md" href="#">Itinerary</a>
+<a class="text-slate-900 dark:text-white font-bold hover:bg-slate-100/50 dark:hover:bg-slate-800/50 transition-colors active:scale-95 duration-200 px-3 py-2 rounded-lg font-label-md text-label-md bg-slate-100 dark:bg-slate-800" href="#">Explore</a>
+<a class="text-slate-500 dark:text-slate-400 hover:bg-slate-100/50 dark:hover:bg-slate-800/50 transition-colors active:scale-95 duration-200 px-3 py-2 rounded-lg font-label-md text-label-md" href="#">Saved</a>
+<a class="text-slate-500 dark:text-slate-400 hover:bg-slate-100/50 dark:hover:bg-slate-800/50 transition-colors active:scale-95 duration-200 px-3 py-2 rounded-lg font-label-md text-label-md" href="#">Profile</a>
+</nav>
+<button class="text-slate-800 dark:text-slate-100 hover:bg-slate-100/50 dark:hover:bg-slate-800/50 transition-colors active:scale-95 duration-200 p-2 rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+</header>
+<main class="max-w-7xl mx-auto px-margin md:px-xl py-xl">
+<!-- Search Hero Section -->
+<section class="mb-2xl">
+<h1 class="font-h1 text-h1 text-primary mb-md">Where to next?</h1>
+<div class="relative glass-card rounded-xl p-sm flex items-center gap-sm">
+<span class="material-symbols-outlined text-secondary ml-sm" data-icon="search">search</span>
+<input class="w-full bg-transparent border-none focus:ring-0 text-on-surface font-body-lg text-body-lg placeholder:text-outline-variant py-2" placeholder="Search destinations, flights, hotels..." type="text"/>
+<button class="bg-primary text-on-primary rounded-lg px-lg py-sm font-label-md text-label-md hover:bg-primary-container transition-colors">Search</button>
+</div>
+</section>
+<div class="grid grid-cols-1 md:grid-cols-12 gap-gutter">
+<!-- Main Content Area -->
+<div class="md:col-span-8 flex flex-col gap-2xl">
+<!-- Your Next Trip Status Card -->
+<section>
+<div class="flex justify-between items-end mb-lg">
+<h2 class="font-h2 text-h2 text-primary">Your Next Trip</h2>
+<a class="font-label-md text-label-md text-secondary hover:text-primary transition-colors flex items-center gap-xs" href="#">View Itinerary <span class="material-symbols-outlined text-sm" data-icon="chevron_right">chevron_right</span></a>
+</div>
+<div class="glass-card rounded-xl overflow-hidden relative group">
+<!-- Abstract Background -->
+<div class="absolute inset-0 bg-gradient-to-br from-tertiary-fixed to-primary-fixed opacity-40 z-0"></div>
+<div class="relative z-10 p-xl flex flex-col md:flex-row gap-xl items-center">
+<div class="w-full md:w-1/3 aspect-square rounded-lg overflow-hidden shrink-0">
+<img alt="Kyoto Trip" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A serene, minimalist photograph of a traditional Japanese street in Kyoto during early morning. The lighting is soft and cool-toned, creating a calm, atmospheric vibe. The scene features wooden machiya houses and a solitary cherry blossom tree, edited to align with a premium, high-contrast, light-mode travel aesthetic with deep navy shadows and bright highlights." src="https://lh3.googleusercontent.com/aida/ADBb0ugJL8C93PEcroHr2tGX2lqJ6ZDu-YSG51WgIa3at2y2sBcNz--G14rsVffAgWVFbV9BnmsKN3hgxwX5PGDMLfzToH7f6bCSh2HagmBIlJitCRk7Ebom-q3Z5Io6_EC-6wO_Q5IEZtrh6AT9_Er6_tD5_dKVoX605lKy8SUJlfQbV66BEaX3wvPoereHo8mNqUgyZTLx94poo5xOmIMwzCdviroIeQ2A8SJzlXP42cL8xjlDBOEB-XGGK8UyfBXdfv0c--26ziByaw"/>
+</div>
+<div class="flex-1 flex flex-col justify-between w-full h-full">
+<div>
+<div class="flex items-center gap-sm mb-sm">
+<span class="bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm px-2 py-1 rounded-md uppercase tracking-wider">Upcoming</span>
+<span class="text-surface-tint font-body-sm text-body-sm flex items-center gap-xs"><span class="material-symbols-outlined text-sm" data-icon="schedule">schedule</span> In 12 Days</span>
+</div>
+<h3 class="font-h3 text-h3 text-primary mb-xs">Kyoto Autumn Retreat</h3>
+<p class="text-on-surface-variant font-body-md text-body-md mb-lg">Nov 14 - Nov 21 • 2 Travelers</p>
+</div>
+<div class="space-y-sm">
+<div class="flex items-center gap-md">
+<div class="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary text-sm" data-icon="flight_takeoff">flight_takeoff</span>
+</div>
+<div class="flex-1">
+<p class="font-label-sm text-label-sm text-outline">Outbound Flight</p>
+<p class="font-body-sm text-body-sm text-on-surface font-medium">JAL 005 • SFO to KIX</p>
+</div>
+<div class="text-right">
+<p class="font-label-sm text-label-sm text-outline">Status</p>
+<p class="font-body-sm text-body-sm text-secondary font-medium">On Time</p>
+</div>
+</div>
+<div class="flex items-center gap-md">
+<div class="w-8 h-8 rounded-full bg-tertiary-fixed flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-tertiary text-sm" data-icon="hotel">hotel</span>
+</div>
+<div class="flex-1">
+<p class="font-label-sm text-label-sm text-outline">Accommodation</p>
+<p class="font-body-sm text-body-sm text-on-surface font-medium">Hoshinoya Kyoto</p>
+</div>
+<div class="text-right">
+<p class="font-label-sm text-label-sm text-outline">Check-in</p>
+<p class="font-body-sm text-body-sm text-secondary font-medium">15:00</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Suggested For You Bento Grid -->
+<section>
+<h2 class="font-h2 text-h2 text-primary mb-lg">Suggested for You</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+<!-- Bento Item 1 (Large) -->
+<div class="glass-card rounded-xl overflow-hidden relative group md:col-span-2 min-h-[280px]">
+<img alt="Alps Skiing" class="absolute inset-0 w-full h-full object-cover z-0 group-hover:scale-105 transition-transform duration-700" data-alt="A breathtaking, wide-angle shot of snow-capped mountains in the Swiss Alps under a clear, bright blue sky. The scene is crisp and highly detailed, conveying a sense of adventure and pristine nature. The colors are strictly cool-toned, emphasizing brilliant whites and deep icy blues, fitting perfectly within a modern, minimalist, high-end travel UI." src="https://lh3.googleusercontent.com/aida/ADBb0ug-VlYJMYk-SBeCj0UtN7EqQ45oBde8Yg2gLRcl0h2i6sMnqgjMC3AzFo0E3xfFcqHluD6ldRJyvO_3Zp-ijQx9xd9eIJvO0SIQ-omaAf0p9MScWggqXCb5YsSoGQN7T5cy-FcRA4OYjnxlmBwTVJMd0rIz9lFRXFVu_rAgz3GJ0OejHUaJvLRJQ7tAvm2yDDdeiOC9ZU5gyZ8bExqKizJ9mN8ydYN7C9zhb_CWzAvF6_MUWE9vuqW7xnPjj_gKdu20-UJRW3C4PQ"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/90 via-primary/40 to-transparent z-10"></div>
+<div class="absolute bottom-0 left-0 w-full p-xl z-20 text-white">
+<span class="bg-white/20 backdrop-blur-md text-white font-label-sm text-label-sm px-2 py-1 rounded-md mb-sm inline-block border border-white/30">Winter Getaways</span>
+<h3 class="font-h3 text-h3 mb-xs text-white">Swiss Alps Escapes</h3>
+<p class="font-body-sm text-body-sm text-white/80 max-w-md">Discover premium ski resorts and cozy chalets for your next winter adventure.</p>
+</div>
+</div>
+<!-- Bento Item 2 -->
+<div class="glass-card rounded-xl p-lg flex flex-col justify-between hover:-translate-y-1 transition-transform cursor-pointer">
+<div class="w-12 h-12 rounded-full bg-secondary-fixed flex items-center justify-center mb-md text-secondary">
+<span class="material-symbols-outlined" data-icon="restaurant">restaurant</span>
+</div>
+<div>
+<h4 class="font-label-md text-label-md text-primary mb-xs">Culinary Tours</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Explore local flavors in Tuscany.</p>
+</div>
+</div>
+<!-- Bento Item 3 -->
+<div class="glass-card rounded-xl p-lg flex flex-col justify-between hover:-translate-y-1 transition-transform cursor-pointer">
+<div class="w-12 h-12 rounded-full bg-tertiary-fixed flex items-center justify-center mb-md text-tertiary">
+<span class="material-symbols-outlined" data-icon="spa">spa</span>
+</div>
+<div>
+<h4 class="font-label-md text-label-md text-primary mb-xs">Wellness Retreats</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Recharge in secluded nature resorts.</p>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- Sidebar -->
+<aside class="md:col-span-4 flex flex-col gap-xl">
+<!-- Quick Actions -->
+<div class="glass-card rounded-xl p-lg">
+<h3 class="font-label-md text-label-md text-primary mb-md uppercase tracking-wider">Quick Actions</h3>
+<div class="grid grid-cols-2 gap-sm">
+<button class="flex flex-col items-center justify-center gap-sm p-md rounded-lg hover:bg-surface-container transition-colors border border-outline-variant/30">
+<span class="material-symbols-outlined text-secondary" data-icon="add_circle">add_circle</span>
+<span class="font-label-sm text-label-sm text-on-surface">New Trip</span>
+</button>
+<button class="flex flex-col items-center justify-center gap-sm p-md rounded-lg hover:bg-surface-container transition-colors border border-outline-variant/30">
+<span class="material-symbols-outlined text-secondary" data-icon="receipt_long">receipt_long</span>
+<span class="font-label-sm text-label-sm text-on-surface">Expenses</span>
+</button>
+</div>
+</div>
+<!-- Weather Widget -->
+<div class="glass-card rounded-xl p-lg bg-gradient-to-br from-surface-container-lowest to-surface-container-low">
+<div class="flex justify-between items-start mb-md">
+<div>
+<h3 class="font-label-md text-label-md text-primary mb-xs">Current Destination</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Kyoto, Japan</p>
+</div>
+<span class="material-symbols-outlined text-secondary text-3xl" data-icon="partly_cloudy_day">partly_cloudy_day</span>
+</div>
+<div class="flex items-end gap-sm">
+<span class="font-h1 text-h1 text-primary">18°</span>
+<span class="font-body-sm text-body-sm text-outline mb-1">C</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-sm">Partly cloudy. High 22°, Low 14°.</p>
+</div>
+</aside>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 bg-white/90 dark:bg-slate-950/90 backdrop-blur-lg border-t border-sky-100/20 shadow-[0_-4px_24px_rgba(47,65,86,0.04)] fixed bottom-0 w-full h-20 flex justify-around items-center px-4 pb-safe">
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 px-3 py-1.5 hover:text-slate-600 dark:hover:text-slate-300 active:scale-90 duration-150" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="event_note">event_note</span>
+<span class="font-['Inter'] text-[10px] font-medium">Itinerary</span>
+</a>
+<a class="flex flex-col items-center justify-center text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-800 rounded-xl px-3 py-1.5 hover:text-slate-600 dark:hover:text-slate-300 active:scale-90 duration-150" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="explore" style="font-variation-settings: 'FILL' 1;">explore</span>
+<span class="font-['Inter'] text-[10px] font-medium">Explore</span>
+</a>
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 px-3 py-1.5 hover:text-slate-600 dark:hover:text-slate-300 active:scale-90 duration-150" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="bookmark">bookmark</span>
+<span class="font-['Inter'] text-[10px] font-medium">Saved</span>
+</a>
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 px-3 py-1.5 hover:text-slate-600 dark:hover:text-slate-300 active:scale-90 duration-150" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="person">person</span>
+<span class="font-['Inter'] text-[10px] font-medium">Profile</span>
+</a>
+</nav>
+</body></html>
